@@ -3,6 +3,8 @@
 - 글쓰기: `https://blog.naver.com/careermizing/postwrite`
 - 수정: `https://blog.naver.com/PostUpdateForm.naver?blogId=careermizing&logNo=<logNo>`
 - 로그인, 비밀번호, 승인 단계는 사용자가 직접 한다. 로그인 화면이 나오면 멈추고 요청한다.
+- 아래 코드는 Playwright API 기준이다(`pw` = 네이버 에디터 탭의 page). Aside REPL, Playwright MCP, Claude Code·Codex에서 돌리는 Playwright 스크립트에 그대로 쓴다. 클릭·입력만 되는 브라우저 도구(Claude in Chrome, ChatGPT 에이전트 등)는 같은 순서를 화면 조작으로 따라 한다.
+- 브라우저 도구가 없으면 맨 아래 "직접 발행"을 사용자에게 안내한다.
 
 ## 1. 열기
 
@@ -43,7 +45,7 @@ async function placeImage(marker, file) {
 await placeImage('[[THUMBNAIL]]', thumbPng);
 await placeImage('[[CTA_IMAGE]]', '<SK>/assets/cm_post_cta_886x260.png');
 ```
-- 파일 경로는 세션 폴더 안이어야 한다(REPL 접근 범위). 필요하면 세션 tmp로 복사한다.
+- 파일 경로는 브라우저 도구가 읽을 수 있는 곳이어야 한다(예: Aside는 세션 폴더). 필요하면 그쪽으로 복사한다.
 - 대표가 썸네일에 붙었는지 확인한다(`.se-component.se-image` 첫 번째에 "대표"). 아니면 썸네일 이미지의 "대표" 버튼을 누른다.
 
 CTA 이미지 링크:
@@ -89,7 +91,7 @@ await pw.getByRole('button', { name: '링크 입력', exact: true }).click();
 ## 썸네일 (Figma)
 
 - 파일 `mpQ8gTeRNSLykMeoeIs12V` ([CM] Naver_blog), 페이지 "블로그 섬네일"(node 3:55). 예시 프레임 3:101("블로그 / AI 자소서 첨삭 서비스 비교 2026"), 1200x675, Noto Sans KR.
-- Figma 탭에서 `page.evaluate`로 `figma` 플러그인 API를 쓸 수 있다(편집 권한이 있는 로그인 상태).
+- Figma 탭에서 `page.evaluate`로 `figma` 플러그인 API를 쓸 수 있다(편집 권한이 있는 로그인 상태). Figma MCP 등 다른 도구로도 같은 작업(프레임 복제 → 문구·색 변경 → 2배 PNG)을 하면 된다.
 ```js
 await figma.loadFontAsync({ family: 'Noto Sans KR', style: 'Black' });
 await figma.loadFontAsync({ family: 'Noto Sans KR', style: 'Medium' });
@@ -103,5 +105,19 @@ sb.characters = subCopy;                                      // 서브카피 1�
 ct.x = Math.round((1200 - ct.width) / 2); ct.y = Math.round((675 - ct.height) / 2);
 const png = await fr.exportAsync({ format: 'PNG', constraint: { type: 'SCALE', value: 2 } }); // 2400x1350
 ```
-- 프레임은 예시 오른쪽에 1339px 간격으로 놓는다. 만든 PNG는 세션 artifacts `naver_thumbnails/`에 저장한다.
+- 프레임은 예시 오른쪽에 1339px 간격으로 놓는다. 만든 PNG는 사용자가 받을 수 있는 결과 폴더(Aside는 세션 artifacts) `naver_thumbnails/`에 저장한다.
 - 합격 후기 썸네일은 사용자 지시 없이 바꾸지 않는다.
+
+## 직접 발행 (브라우저 도구가 없는 환경: claude.ai, ChatGPT 대화 등)
+
+사용자에게 건넬 것: `paste.html`(또는 미리보기), 제목, 태그 6개, 카테고리, CTA URL, 썸네일(또는 썸네일 문구), `assets/cm_post_cta_886x260.png`.
+
+안내할 순서:
+1. `paste.html`을 브라우저로 열고 전체 선택(Cmd/Ctrl+A)한 뒤 복사한다. 소스 코드가 아니라 화면에 보이는 글을 복사해야 표·굵기·링크가 유지된다.
+2. 네이버 글쓰기(새 글) 또는 수정 화면(기존 글)을 연다. 기존 글이면 본문을 전부 지우고, 남은 빈 문단을 글자 크기 15에 굵기 해제로 맞춘 뒤 붙인다(6번의 3).
+3. 제목을 입력하고 본문에 붙여넣는다.
+4. `[[THUMBNAIL]]` 글자를 지우고 그 자리에 썸네일을 **가장 먼저** 올린다(대표 이미지 확인). 본문 이미지가 있으면 `[[IMAGE n]]` 자리에 올린다.
+5. `[[CTA_IMAGE]]` 자리에 CTA 이미지를 올리고, 이미지를 눌러 링크에 CTA URL을 넣는다.
+6. 글 끝에 링크 카드가 생기면 지운다(URL만 있는 줄 때문에 생긴다).
+7. 발행 버튼을 누르고 설정한다. 카테고리를 기본값 "게시판"에서 바꾸고, 태그 6개를 넣고, 전체공개로 둔다. 필요하면 예약한 뒤 발행한다.
+8. 발행된 글 주소(logNo)를 받아 ledger 한 줄을 만든다.
