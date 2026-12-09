@@ -7,7 +7,20 @@ description: "커리어마이징 인블로그(blog.careermizing.com) 글을 네�
 
 흐름: **① 원문 가져오기 → ② 재작성(워싱) → ③ 변형률 검사 → ④ 붙여넣기 HTML·썸네일 → ⑤ 사용자 확인 → ⑥ 발행·기록**
 
-`SK` = 이 SKILL.md가 있는 폴더. 작업 파일은 세션 tmp 아래 `<slug>/` 폴더에 둔다.
+`SK` = 이 SKILL.md가 있는 폴더. 작업 파일은 쓸 수 있는 작업 폴더(세션 임시 폴더, 현재 작업 디렉터리 등) 아래 `<slug>/`에 둔다. 이 스킬은 Agent Skills 표준 형식이라 Aside, Claude(Claude Code, claude.ai), ChatGPT·Codex에서 같은 파일로 쓴다.
+
+## 0. 환경 확인 (먼저)
+
+지금 쓸 수 있는 도구를 보고 단계별로 할 수 있는 범위를 정한다. 안 되는 단계는 건너뛰지 말고 사용자에게 넘길 것을 분명히 말한다.
+
+| 도구 | 되면 | 안 되면 |
+|---|---|---|
+| 파이썬 실행(`python3`, 표준 라이브러리만 씀) | ①③④ 스크립트 실행 | 스크립트 로직대로 직접 비교·작성하고 "수치 검사 못 함"이라고 알린다 |
+| 인터넷 접속 | ① URL로 원문 가져오기 | 사용자에게 글 본문(또는 HTML)을 붙여 달라고 해서 `--from-html`/직접 `source.md`로 만든다 |
+| 브라우저 조작(Aside, Claude in Chrome, Playwright MCP, ChatGPT 에이전트 등) | ⑥ 네이버 에디터 작업, 썸네일(Figma) | ④까지 만들고 `paste.html`·제목·태그·카테고리·이미지 파일을 건네며 `references/naver-publish.md`의 "직접 발행" 순서를 안내한다 |
+| 파일 저장 유지 | `ledger.json` 갱신 | 추가할 ledger 한 줄을 사용자에게 보여 준다 |
+
+로그인, 비밀번호, 본인 인증은 어느 환경이든 사용자가 직접 한다.
 
 ## ① 원문 가져오기
 
@@ -48,7 +61,7 @@ python3 $SK/scripts/build_naver_html.py naver.md --campaign <utm_campaign> --out
 - `utm_campaign`: 영문 소문자 snake_case로 주제를 짧게 쓴다(예: `interview_prep_order`). `ledger.json`에 이미 있는 값은 쓰지 않는다.
 - 결과: `out/paste.html`(맨 앞 `[[THUMBNAIL]]`, 끝에 CTA 문구 + `[[CTA_IMAGE]]` + "커리어마이징 무료로 시작하기 →" 링크), `out/meta.json`(제목, CTA URL)
 - 합격 후기(이벤트 보상 후기)는 `--disclosure`로 대가성 문구를 반드시 넣는다. 보상 내용을 모르면 사용자에게 묻고, 그 전에는 발행하지 않는다.
-- 썸네일: Figma 템플릿으로 만든다(`references/naver-publish.md`의 "썸네일"). 제목 2줄 + 강조 구절 + 서브카피 1줄.
+- 썸네일: Figma 템플릿으로 만든다(`references/naver-publish.md`의 "썸네일"). 제목 2줄 + 강조 구절 + 서브카피 1줄. Figma를 조작할 수 없으면 제목 2줄·강조 구절·서브카피 문구만 정해 사용자에게 건넨다.
 - 태그 6개: 메인 키워드 → 세부 키워드 3~4개 → `커리어마이징`.
 
 ## ⑤ 사용자 확인 (발행 전 필수)
@@ -59,7 +72,7 @@ python3 $SK/scripts/build_naver_html.py naver.md --campaign <utm_campaign> --out
 
 - 에디터 작업은 `references/naver-publish.md`를 따른다(붙여넣기 → 썸네일 먼저 업로드 → CTA 이미지·링크 → 카테고리·태그 → 발행 또는 예약).
 - 발행 후 PostView에서 제목, 대표 이미지(og:image), CTA 링크, 태그를 확인한다.
-- `ledger.json`에 한 줄 추가한다: `inblog_url, blog, logNo, category, utm_campaign, date, washed: true`.
+- `ledger.json`에 한 줄 추가한다: `inblog_url, blog, logNo, category, utm_campaign, date, washed: true`. 파일을 저장할 수 없는 환경이면 그 줄을 사용자에게 보여 준다.
 - 같은 날 여러 편을 한꺼번에 몰아서 올리지 않는다. 예약 발행으로 시간 간격을 둔다.
 
 ## 블로그 글 전체 점검

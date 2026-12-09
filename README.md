@@ -1,6 +1,6 @@
 # inblog-to-naver
 
-커리어마이징 인블로그(blog.careermizing.com) 글을 네이버 블로그(blog.naver.com/careermizing)에 **복사본(유사문서) 판정 없이** 올리기 위한 Aside 스킬입니다.
+커리어마이징 인블로그(blog.careermizing.com) 글을 네이버 블로그(blog.naver.com/careermizing)에 **복사본(유사문서) 판정 없이** 올리기 위한 AI 에이전트 스킬입니다. [Agent Skills 표준](https://agentskills.io/specification)(SKILL.md) 형식이라 **Aside, Claude(Claude Code·claude.ai), ChatGPT·Codex**에서 같은 폴더를 그대로 씁니다.
 
 인블로그에 먼저 발행된 글을 그대로 옮기면 네이버에서 복사본으로 판정될 수 있습니다. 이 스킬은 제목·도입부를 새로 쓰고 본문 구성과 문장을 30~50% 이상 바꾼 뒤, 변형률을 수치로 검사하고, 썸네일·CTA·태그까지 붙여 발행 직전까지 준비합니다.
 
@@ -22,16 +22,40 @@ flowchart LR
 
 ## 설치
 
-Aside 계정 스킬 폴더에 이 저장소를 그대로 둡니다.
+저장소 폴더를 각 도구의 스킬 폴더에 그대로 둡니다. 폴더 이름은 `inblog-to-naver`를 유지합니다(SKILL.md의 `name`과 같아야 함).
+
+| 도구 | 넣는 곳 |
+|---|---|
+| Aside | `~/.aside/u/0/skills/user/inblog-to-naver` |
+| Claude Code | `~/.claude/skills/inblog-to-naver` (프로젝트용은 `.claude/skills/`) |
+| Codex (CLI·IDE·ChatGPT 데스크톱 앱) | `~/.agents/skills/inblog-to-naver` (프로젝트용은 `.agents/skills/`) |
+| claude.ai (웹·앱) | 설정 → Capabilities → Skills → zip 업로드 |
+| ChatGPT | Skills → Add → Upload from your computer → zip 업로드 |
 
 ```bash
+# 폴더에 두는 도구 (아래 중 하나)
 git clone https://github.com/jmdowith-hub/inblog-to-naver.git ~/.aside/u/0/skills/user/inblog-to-naver
+git clone https://github.com/jmdowith-hub/inblog-to-naver.git ~/.claude/skills/inblog-to-naver
+git clone https://github.com/jmdowith-hub/inblog-to-naver.git ~/.agents/skills/inblog-to-naver
+
+# 업로드하는 도구(claude.ai, ChatGPT)용 zip
+git clone https://github.com/jmdowith-hub/inblog-to-naver.git && zip -r inblog-to-naver.zip inblog-to-naver -x '*/.git/*'
 ```
+
+### 환경별로 되는 범위
+
+| 환경 | ①~④ 원문·워싱·검사·HTML | ⑥ 네이버 발행 |
+|---|---|---|
+| Aside | 됨 | 자동(브라우저 조작) |
+| Claude Code, Codex | 됨 | 브라우저 도구(Claude in Chrome, Playwright MCP 등)를 붙이면 자동, 없으면 직접 |
+| claude.ai, ChatGPT 대화 | 됨(코드 실행 기능 사용). 인터넷이 막히면 글 본문을 붙여 넣기 | 직접(`references/naver-publish.md`의 "직접 발행") |
+
+로그인·인증은 어느 환경이든 사용자가 직접 합니다.
 
 ## 빠른 사용
 
 ```bash
-SK=~/.aside/u/0/skills/user/inblog-to-naver
+SK=<스킬 폴더>   # 예: ~/.claude/skills/inblog-to-naver
 
 # 발행된 인블로그 글 목록(네이버 이전 여부 포함)
 python3 $SK/scripts/fetch_inblog.py --list > posts.tsv
@@ -46,7 +70,7 @@ python3 $SK/scripts/check_overlap.py work/source.md work/naver.md
 python3 $SK/scripts/build_naver_html.py work/naver.md --campaign <utm_campaign> --out-dir work/full
 ```
 
-Aside에서는 "인블로그 글 네이버용으로 재구성해줘", "네이버 블로그 글 워싱해줘"처럼 요청하면 이 스킬을 씁니다.
+어느 도구에서든 "인블로그 글 네이버용으로 재구성해줘", "네이버 블로그 글 워싱해줘"처럼 요청하면 이 스킬을 씁니다. 직접 부르려면 Claude Code는 `/inblog-to-naver`, Codex는 `$inblog-to-naver`, ChatGPT는 `@`로 고릅니다.
 
 ## 검사 기준 (`check_overlap.py`)
 
@@ -64,7 +88,7 @@ Aside에서는 "인블로그 글 네이버용으로 재구성해줘", "네이버
 ## 폴더
 
 ```
-SKILL.md                     Aside가 읽는 작업 지침
+SKILL.md                     에이전트가 읽는 작업 지침(Aside·Claude·ChatGPT 공통)
 ledger.json                  네이버로 옮긴 글 기록(블로그, logNo, utm_campaign, 워싱 여부)
 scripts/fetch_inblog.py      원문 추출·목록
 scripts/check_overlap.py     변형률 검사
